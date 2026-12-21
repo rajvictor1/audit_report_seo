@@ -4,6 +4,8 @@ Traffic-drop audit for a content site: the report, the exports it was built from
 
 Open `report/index.html` in a browser to read the full report. The numbered points below follow the report's sections.
 
+Live report (opens for people with access to the artifact): https://claude.ai/artifact/9JCxWD9p51cpYVuuRbhgCA
+
 ## Key points
 
 1. **Short version.** Tracked organic visits fell from 1,486 to 1,004 (down 32%) across 920 keywords. 228 keywords lost all visits, and 190 of them had been in the top 3.
