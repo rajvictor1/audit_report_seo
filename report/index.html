@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Education Street traffic report</title>
+<style>
+  :root {
+    --bg: #070d1f; --panel: #0e1730; --line: rgba(120,160,255,0.18);
+    --text: #e8eeff; --muted: #9aa8cc; --blue: #5b8cff; --cyan: #4fd1ff;
+    --gold: #f2c86b; --green: #5fe0b0; --red: #ff8a80;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(1000px 500px at 85% -10%, #15245a 0%, transparent 60%), var(--bg);
+    color: var(--text); line-height: 1.65; font-size: 17px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 48px max(16px, env(safe-area-inset-right, 0px)) 80px max(16px, env(safe-area-inset-left, 0px)); }
+  .eyebrow { display: inline-block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); border: 1px solid rgba(79,209,255,.35); padding: 5px 12px; border-radius: 999px; margin-bottom: 18px; }
+  h1 { font-size: 40px; line-height: 1.15; font-weight: 700; color: #fff; }
+  .sub { margin-top: 8px; font-size: 22px; color: #cfe0ff; }
+  .lede { margin-top: 16px; color: var(--muted); max-width: 720px; }
+  section { margin-top: 48px; }
+  .sec { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .num { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #14265c; border: 1px solid rgba(91,140,255,.5); color: #cfe0ff; font-weight: 700; font-size: 14px; flex: none; }
+  h2 { font-size: 24px; font-weight: 650; color: #fff; }
+  h3 { font-size: 17px; font-weight: 650; color: #cfe0ff; margin: 22px 0 10px; }
+  p { color: #cdd6ee; margin-bottom: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .kpi .label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .kpi .val { font-size: 30px; font-weight: 700; color: #fff; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .val.red { color: var(--red); }
+  .kpi .note { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  ul, ol { color: #cdd6ee; padding-left: 22px; display: grid; gap: 10px; }
+  li strong { color: #fff; }
+  .causes { display: grid; gap: 12px; }
+  .cause { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .cause h3 { margin: 0 0 6px; font-size: 17px; }
+  .cause p { margin: 0; }
+  .pill { display: inline-block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 1px solid; margin-bottom: 8px; }
+  .p-likely { color: #ffe7a8; border-color: rgba(242,200,107,.55); background: rgba(242,200,107,.12); }
+  .p-unclear { color: #bcd2ff; border-color: rgba(91,140,255,.55); background: rgba(91,140,255,.14); }
+  .p-open { color: #ffd3cf; border-color: rgba(255,138,128,.55); background: rgba(255,138,128,.12); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: rgba(5,9,22,.6); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; padding: 11px 14px; background: rgba(91,140,255,.1); color: #cfe0ff; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--line); color: #d7def2; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+  td.hl { color: #fff; font-weight: 600; }
+  td.down { color: var(--red); font-weight: 600; }
+  .callout { border-left: 3px solid var(--gold); background: rgba(242,200,107,.07); border-radius: 10px; padding: 14px 18px; color: #f4e7c2; margin-top: 14px; }
+  .note { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .step-list li { padding-left: 4px; }
+  .small-tag { font-size: 12px; color: var(--muted); }
+  @media (max-width: 600px) { h1 { font-size: 30px; } .sub { font-size: 19px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">Traffic review · Confidential</span>
+    <h1>Education Street</h1>
+    <p class="sub">Why organic traffic fell, and what to do next</p>
+    <p class="lede">A plain-English summary of the Ahrefs and Search Console exports for educationstreet.in. It covers what happened, what is most likely causing it, what to do next, and what the data cannot tell us yet.</p>
+  </header>
+
+  <section>
+    <div class="sec"><div class="num">1</div><h2>The short version</h2></div>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Organic visits, before</div><div class="val">1,486</div><div class="note">Previous period</div></div>
+      <div class="kpi"><div class="label">Organic visits, now</div><div class="val">1,004</div><div class="note">Current period</div></div>
+      <div class="kpi"><div class="label">Change</div><div class="val red">−32%</div><div class="note">Across 920 keywords</div></div>
+      <div class="kpi"><div class="label">Keywords with no visits now</div><div class="val red">228</div><div class="note">190 were in the top 3 before</div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <ul>
+        <li><strong>Most of the loss is rankings, not clicks.</strong> 190 of the 228 keywords that went to zero used to be in the top 3 results.</li>
+        <li><strong>The decline started in mid-September and has continued since.</strong> Weekly traffic went from about 1,800 to about 650 by 21 December.</li>
+        <li><strong>Backlinks are not the main cause.</strong> Referring domains were flat in December (731 to 733). Most lost links were spam.</li>
+        <li><strong>We cannot yet pin the drop on December alone.</strong> The exports have no dates, so the comparison is between two unlabelled periods.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">1b</div><h2>Key takeaways, checked</h2></div>
+    <div class="card">
+      <ul>
+        <li><strong>Not a December-only drop.</strong> Organic traffic fell from 1,796 (14 Sep) to 646 (21 Dec), a 64% fall. The decline started in mid-September. <span class="small-tag">Supported by the weekly series</span></li>
+        <li><strong>Pages dropped out of Google.</strong> Ranking pages went from 150 to 66, and ranking keywords from 911 to 331. <span class="small-tag">Supported by the weekly series</span></li>
+        <li><strong>Steepest falls came during the core updates.</strong> Traffic fell about 40% from 9 to 30 November, during the November update (10–24 Nov). It kept sliding through the December update (2–18 Dec). The timing matches, but it does not prove the cause. <span class="small-tag">Supported (timing only)</span></li>
+        <li><strong>The LOR blog post is the biggest single loss.</strong> The export shows 367 to 211 visits a month since 1 October, not 404 to 211 since mid-November. The keyword counts (49 to 25) are not in the files. The claim that it still ranks #6 for “lor full form” at 8,600 searches a month does not match the export: that term has 10,190 searches and is at position 3.83. <span class="small-tag">Partly supported; figures need correcting</span></li>
+        <li><strong>34 pages that ranked on 1 October no longer rank.</strong> Most are country and course guides, such as USA MBBS and PhD. Twelve of them had no visits on 1 October but still ranked for keywords. <span class="small-tag">Supported</span></li>
+        <li><strong>Server blocking is the first thing to rule out.</strong> The report says inner pages returned 503 to non-browser requests, and Ahrefs’ crawler received 200. Neither can be tested from the files or the sandbox. If the block also affects Googlebot, it could drop pages from Google, so check Search Console first. <span class="small-tag">Not verified</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">2</div><h2>What the weekly numbers show</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Week starting</th><th class="r">Organic visits</th><th class="r">Change vs week before</th><th class="r">Pages ranking</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">7 Sep</td><td class="r">3,482</td><td class="r">–</td><td class="r">151</td></tr>
+          <tr><td class="hl">14 Sep</td><td class="r">1,796</td><td class="r down">−48%</td><td class="r">150</td></tr>
+          <tr><td class="hl">2 Nov</td><td class="r">1,226</td><td class="r down">−13%</td><td class="r">130</td></tr>
+          <tr><td class="hl">30 Nov</td><td class="r">731</td><td class="r down">−20%</td><td class="r">87</td></tr>
+          <tr><td class="hl">7 Dec</td><td class="r">635</td><td class="r down">−13%</td><td class="r">74</td></tr>
+          <tr><td class="hl">14 Dec</td><td class="r">684</td><td class="r">+8%</td><td class="r">72</td></tr>
+          <tr><td class="hl">21 Dec</td><td class="r">646</td><td class="r down">−6%</td><td class="r">66</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The 7 September figure is a one-week spike, so it is not a reliable baseline. The steepest weekly falls came during the November core update. The week of 14 December actually rose, so there is no single sharp drop in December.</p>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">3</div><h2>What is likely causing it</h2></div>
+    <div class="causes">
+      <div class="cause">
+        <span class="pill p-likely">Most likely</span>
+        <h3>Google’s core updates</h3>
+        <p>Google ran a core update from 10 to about 24 November, and another from 2 to 18 December. The drop is steady rather than sharp at each update, so the updates may explain part of it, not all of it.</p>
+      </div>
+      <div class="cause">
+        <span class="pill p-unclear">Possible</span>
+        <h3>Thin country and course guides</h3>
+        <p>Most of the pages that lost the most traffic are guides for individual countries and courses. The files do not measure how thin these pages are, so this is a pattern, not a proven cause.</p>
+      </div>
+      <div class="cause">
+        <span class="pill p-unclear">Possible</span>
+        <h3>The December spam update</h3>
+        <p>Google announced it on 8 December. Its effect on this site is not visible in the files.</p>
+      </div>
+      <div class="cause">
+        <span class="pill p-open">Not checked</span>
+        <h3>Server or firewall blocking</h3>
+        <p>One analysis reported 503 errors for non-browser visitors on inner pages. We could not test this, because the sandbox cannot reach the site. This is the most important thing to rule out, because it is quick to check and would be fully fixable.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">4</div><h2>What to do next</h2></div>
+    <div class="card">
+      <ol class="step-list">
+        <li><strong>Check the server first (this week).</strong> In Google Search Console, open Settings, then Crawl stats, then By response, and look for server errors since October. Then use URL Inspection on the LOR and MBBS pages. If Google cannot reach them, ask the hosting or security team to fix the firewall rule, then request re-indexing.</li>
+        <li><strong>Get dated Search Console data.</strong> Ask for an export by page and query for the last six months, with the earlier period for comparison. This is what lets us say exactly when each page dropped.</li>
+        <li><strong>Protect the LOR blog post.</strong> It is the biggest single loss (367 to 211 visits a month). Its main search terms improved in position, so the goal is to win back clicks. Refresh it with examples, templates and clear answers to the related questions.</li>
+        <li><strong>Review the pages that stopped ranking.</strong> Start with the 34 pages in section 5. For each, decide whether to improve it, merge it with a stronger guide, or redirect it.</li>
+        <li><strong>Get ready for the January 2027 core update.</strong> Google has said it will focus on fresh content for longer, complex questions. Update the dates and figures on the key guides before it rolls out.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">5</div><h2>Pages that lost the most</h2></div>
+    <p>The biggest losers since 1 October, from the Ahrefs page export. Traffic figures are monthly estimates.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Page</th><th class="r">Before</th><th class="r">Now</th><th class="r">Lost</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">LOR blog post</td><td class="r">367</td><td class="r">211</td><td class="r down">−156</td></tr>
+          <tr><td class="hl">New Zealand guide</td><td class="r">43</td><td class="r">1</td><td class="r down">−42</td></tr>
+          <tr><td class="hl">Study-tips blog post</td><td class="r">213</td><td class="r">182</td><td class="r down">−31</td></tr>
+          <tr><td class="hl">Study law guide</td><td class="r">38</td><td class="r">9</td><td class="r down">−29</td></tr>
+          <tr><td class="hl">USA MBBS guide</td><td class="r">28</td><td class="r">0</td><td class="r down">−28</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The top 15 pages lost 451 visits a month in total. Six of them now get no traffic. The full list is in the dashboard.</p>
+    <div class="callout">The 34 pages that stopped ranking completely are listed in the dashboard. Together they had about 100 visits a month on 1 October. Twelve of them already had no visits then but still ranked for keywords, so their rankings had slipped before.</div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">6</div><h2>Keywords</h2></div>
+    <h3>Biggest losses</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Keyword</th><th class="r">Monthly searches</th><th class="r">Visits before</th><th class="r">Visits now</th><th>What happened</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">study in UK</td><td class="r">3,400</td><td class="r">30</td><td class="r down">0</td><td>Lost the ranking (was #1)</td></tr>
+          <tr><td class="hl">study in Ireland</td><td class="r">1,900</td><td class="r">66</td><td class="r down">0</td><td>Lost the ranking (was #1)</td></tr>
+          <tr><td class="hl">masters in UK</td><td class="r">1,400</td><td class="r">19</td><td class="r down">0</td><td>Lost the ranking (was #1)</td></tr>
+          <tr><td class="hl">what is lor</td><td class="r">1,340</td><td class="r">90</td><td class="r down">34</td><td>Same position, fewer clicks</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">“Same position, fewer clicks” usually means the search results page changed, for example with extra answer boxes. The exports cannot confirm this.</p>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">7</div><h2>Backlinks</h2></div>
+    <div class="card">
+      <ul>
+        <li><strong>44 backlinks were listed. 41 are flagged as spam.</strong> Most spam links were added in September.</li>
+        <li><strong>32 links were lost in December.</strong> 30 were spam. Only 2 were real editorial links.</li>
+        <li><strong>The real links we lost</strong> came from go2tr.com (November) and riseglobaleducation.com (December).</li>
+        <li><strong>Action:</strong> review the spam domains and check Search Console’s manual-actions report before deciding on any disavow.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">8</div><h2>Search Console, last six months</h2></div>
+    <p>This export has six-month totals only. It shows where clicks are weak, but not when they changed.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Clicks, top queries</div><div class="val">623</div><div class="note">100 queries</div></div>
+      <div class="kpi"><div class="label">Impressions, top queries</div><div class="val">145,348</div><div class="note">Click rate 0.43%</div></div>
+      <div class="kpi"><div class="label">Clicks, top pages</div><div class="val">5,340</div><div class="note">74 pages</div></div>
+    </div>
+    <p class="note" style="margin-top:12px">Several engineering and law pages appear a lot in search but get few clicks. That points to weak titles and descriptions, or to changed results pages.</p>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">8b</div><h2>AI visibility, from the tracking screenshot</h2></div>
+    <p>A tracker counted the prompts and pages where the site appears in AI answers. The screenshot does not show the tool name, the export date or the comparison period, so the changes below cannot yet be dated. The figures are counts of prompts, not visits.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="label">All platforms</div><div class="val">317</div><div class="note">Prompts, down 179 · 62 pages, down 32</div></div>
+      <div class="kpi"><div class="label">Google AI Overviews</div><div class="val">304</div><div class="note">Prompts, down 158 · 61 pages, down 29</div></div>
+    </div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <thead><tr><th>Platform</th><th class="r">Prompts</th><th class="r">Change</th><th class="r">Pages</th><th class="r">Change</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">Google AI Mode</td><td class="r">7</td><td class="r down">−18</td><td class="r">7</td><td class="r down">−10</td></tr>
+          <tr><td class="hl">ChatGPT</td><td class="r">2</td><td class="r">–</td><td class="r">2</td><td class="r">–</td></tr>
+          <tr><td class="hl">Gemini</td><td class="r">1</td><td class="r down">−3</td><td class="r">1</td><td class="r down">−3</td></tr>
+          <tr><td class="hl">Perplexity</td><td class="r">1</td><td class="r">–</td><td class="r">1</td><td class="r">–</td></tr>
+          <tr><td class="hl">Copilot (paused)</td><td class="r">2</td><td class="r">–</td><td class="r">2</td><td class="r">–</td></tr>
+          <tr><td class="hl">Grok (paused)</td><td class="r">0</td><td class="r">–</td><td class="r">0</td><td class="r">–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">Most of the visible AI presence is in Google AI Overviews, and that is where the decline is concentrated. Copilot and Grok are paused, so they should not count toward the trend. Before using these numbers for a decision, confirm the tool, the date range and what a “prompt” counts as.</div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">9</div><h2>Claims from the second analysis</h2></div>
+    <div class="card">
+      <ul>
+        <li><strong>Traffic fell from about 1,800 in mid-September to about 650 now.</strong> Supported by the weekly chart.</li>
+        <li><strong>Most of the decline came during the two core updates.</strong> Partly supported. The fall was steady, not sharp at each update.</li>
+        <li><strong>The 1,004 and 1,023 figures are not comparable with 646.</strong> They come from different exports and periods.</li>
+        <li><strong>Google stopped ranking about half the pages.</strong> Supported by the chart. Ranking pages fell from about 150 to about 66.</li>
+        <li><strong>The December core update ran 2 to 18 December.</strong> Supported by Search Engine Journal.</li>
+        <li><strong>The LOR post still ranks #6 for an 8,600-search keyword.</strong> Not supported. The export has no keyword at that volume.</li>
+        <li><strong>The LOR post lost half its secondary keywords.</strong> Not verified. The export does not link keywords to pages.</li>
+        <li><strong>503 errors on inner pages.</strong> Not verified. See section 3.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">10</div><h2>What we still need</h2></div>
+    <div class="card">
+      <ul>
+        <li><strong>A dated Search Console export</strong> by page and query, for the last six months, with the earlier period. This is the main gap.</li>
+        <li><strong>Monthly Ahrefs traffic history</strong> as a table, so the chart values can be replaced with exact figures.</li>
+        <li><strong>Server response check</strong> on educationstreet.in, to confirm or rule out the 503 claim.</li>
+        <li><strong>Search Console manual-actions status</strong>, for the pages behind the lost top keywords.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">11</div><h2>Overall strategy: search, AI answers and AI citations</h2></div>
+    <p>AI Overviews and AI answer tools (such as ChatGPT and Perplexity) show answers above or instead of the normal results. This can cut clicks even when a page still ranks. The exports do not measure AI Overviews or AI citations, so the points below are recommendations to test, not findings.</p>
+    <div class="card">
+      <ol class="step-list">
+        <li><strong>Fix the technical blocker first.</strong> Confirm that Googlebot and AI crawlers can reach every page. An AI tool cannot cite a page it cannot load.</li>
+        <li><strong>Measure AI visibility.</strong> For the top 50 education queries, record whether an AI Overview appears, and whether the site is cited in it. Track this monthly next to clicks and rankings. Some of this tracking already exists; see section 8b.</li>
+        <li><strong>Answer the simple questions directly.</strong> Queries like “what is LOR” or “lor full form” are answered in full by AI, so clicks fall even at position 3 or 4. Give each page a clear, short answer at the top, and send readers on for the detail that AI summaries leave out: fees, deadlines, eligibility and personal advice.</li>
+        <li><strong>Focus on decision-heavy queries.</strong> People still click for comparisons, costs, “is it worth it” questions, scholarships and counselling. Strengthen these pages with real figures, dated fee tables and a clear call to action.</li>
+        <li><strong>Consolidate thin guides into strong hubs.</strong> Merge overlapping country and course pages into fewer, deeper guides, each with current fees, visa rules, eligibility and named sources. Redirect the old URLs to the new hub.</li>
+        <li><strong>Show who is behind the advice.</strong> Add named counsellors, their qualifications, student outcomes and a “last updated” date. These signals help both Google and AI tools decide which sources to trust.</li>
+        <li><strong>Rebuild authority with real links.</strong> Earn editorial mentions from education sites and universities. Do not chase more spam links. Keep the disavow decision for after the manual-actions check.</li>
+        <li><strong>Track the right numbers each month.</strong> Clicks, impressions, click rate and average position from Search Console. AI Overview presence and citations from the tracking list above. Flag any query where position holds but clicks fall.</li>
+      </ol>
+      <p class="note" style="margin-top:14px"><strong>Suggested order.</strong> Weeks 1–2: server check, dated Search Console export, LOR refresh. Months 1–3: merge thin guides, rewrite the top 20 pages for direct answers, start AI visibility tracking. Months 3–6: build authority, review results against the January 2027 core update.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec"><div class="num">12</div><h2>Page check: the LOR blog post</h2></div>
+    <p>This is the largest single loss (367 to 211 visits a month). It was checked for how well it suits AI Overviews and generative search. The page was fetched once as a normal article. The page content was read, but it was not tested against Googlebot, so the server question remains open.</p>
+    <div class="card">
+      <h3>Verdict: partly AI-friendly</h3>
+      <ul>
+        <li><strong>Working well:</strong> a clear question-style structure with headings that match real queries; two comparison tables; a long FAQ; a visible publish date (1 December 2025) and update date (24 November 2026); a named author, and roughly 1,800 to 2,000 words of body text.</li>
+        <li><strong>Working against it:</strong> the direct answer to “what is LOR” comes after a section on why LORs matter, so it sits lower than it should. There is no short, quotable definition of 40 to 60 words at the top. The author is the company founder, not a named counsellor or university-side expert. The cookie banner shows unfilled template text such as “{title}”, which suggests a display fault in the page template.</li>
+        <li><strong>Why clicks may fall even at a good position:</strong> “lor full form” (10,190 searches a month, position about 3.8) is a definition query. An AI answer can satisfy it without a click. This is a likely explanation, not something the files prove.</li>
+      </ul>
+      <h3>Suggested page brief for the rewrite</h3>
+      <ol>
+        <li><strong>Opening answer (40–60 words):</strong> “A Letter of Recommendation (LOR) is a formal reference written by a professor, employer or mentor, describing a student’s academic ability, character and achievements for a university or job application.”</li>
+        <li><strong>Who writes it, and how many:</strong> the number required by named universities, from the existing comparison table, with dates for each source.</li>
+        <li><strong>Strong and weak examples:</strong> one short sample of each, with the reason for the difference.</li>
+        <li><strong>Common mistakes:</strong> keep the existing list, and add one line of advice for each.</li>
+        <li><strong>Top five FAQs only:</strong> the most-asked questions, each answered in two or three sentences. Move the rest to a separate page or remove them.</li>
+        <li><strong>Author and review:</strong> a named counsellor with qualifications, a “reviewed on” date, and a link to a student-outcome example.</li>
+        <li><strong>Fix the template:</strong> remove the unfilled cookie-banner text and check that the page renders without errors on mobile.</li>
+      </ol>
+      <p class="note">Target length: about 1,200 to 1,500 words. Shorter is fine if the answer is clear. Check the university requirements against each university’s own site before publishing.</p>
+    </div>
+  </section>
+
+  <footer style="margin-top:56px;border:1px solid rgba(179,136,255,.45);background:linear-gradient(160deg,rgba(179,136,255,.14),rgba(179,136,255,.04));border-radius:16px;padding:22px 24px;">
+    <div style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d7c2ff;">Data requests · Owner: Nikhil</div>
+    <h2 style="font-size:22px;color:#fff;margin:8px 0 10px;">What Nikhil needs to send</h2>
+    <p style="color:#e6dcff;">Once these are in, we can move from describing the decline to explaining it, page by page and month by month.</p>
+    <ol style="color:#e6dcff;padding-left:22px;display:grid;gap:8px;margin-top:10px;">
+      <li><strong style="color:#fff;">Dated Search Console export:</strong> pages and queries by month, last six months, with the earlier period for comparison.</li>
+      <li><strong style="color:#fff;">Server response check:</strong> Crawl stats by response for 5xx errors since October, and URL Inspection results for the LOR and MBBS pages.</li>
+      <li><strong style="color:#fff;">AI visibility export:</strong> the tool name, date range and definition of a “prompt” for the screenshot in section 8b.</li>
+      <li><strong style="color:#fff;">Manual-actions status</strong> from Search Console, for the pages behind the lost top keywords.</li>
+    </ol>
+    <p style="color:#c9b5f0;margin-top:14px;font-size:14px;">Owner: Nikhil. Send the files and results to the report owner, and each item will be marked confirmed or ruled out in this report.</p>
+  </footer>
+</div>
+</body>
+</html>
