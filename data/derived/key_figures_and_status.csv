@@ -1,0 +1,21 @@
+figure,value,source,status
+"Organic visits, previous period (keyword export)",1486,Ahrefs organic keywords,supported
+"Organic visits, current period (keyword export)",1004,Ahrefs organic keywords,supported
+Keywords with no visits now,228,Ahrefs organic keywords,supported
+"Of those, previously top 3",190,Ahrefs organic keywords,supported
+Weekly organic traffic 14 Sep to 21 Dec,-64%,Weekly series,supported
+Ranking pages 150 to 66,-56%,Weekly series,supported
+Ranking keywords 911 to 331,-64%,Weekly series,supported
+Backlinks flagged as spam,41 of 44,Ahrefs backlinks,supported
+"December lost backlinks, spam",30 of 32,Ahrefs backlinks,supported
+Referring domains Nov to Dec,731 to 733,Ahrefs referring domains,supported
+Pages with zero traffic,38 of 104,Ahrefs top pages,supported
+Search Console top queries clicks,623,Search Console export,supported
+Search Console top queries impressions,145348,Search Console export,supported
+Core update 10 to about 24 Nov,,Search Engine Journal,partly supported
+Core update 2 to 18 Dec,,Search Engine Journal,supported
+"December spam update announced 8 Dec, updated 9 Dec",,Public notice,partly supported
+503 errors to non-browser requests,,Not testable from sandbox,not verified
+Ahrefs crawler saw 200,,Not in exports,not verified
+"LOR 8,600-search keyword claim",,Export has no such keyword,not supported
+AI visibility comparison period,,Tracker screenshot,not confirmed

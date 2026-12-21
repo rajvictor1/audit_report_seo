@@ -1,0 +1,9 @@
+platform,prompts,prompts_change,pages,pages_change,status
+All platforms,317,-179,62,-32,tracked
+Google AI Overviews,304,-158,61,-29,tracked
+Google AI Mode,7,-18,7,-10,tracked
+ChatGPT,2,,2,,tracked
+Gemini,1,-3,1,-3,tracked
+Perplexity,1,,1,,tracked
+Copilot,2,,2,,paused
+Grok,0,,0,,paused
